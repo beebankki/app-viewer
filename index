@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Viewer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #f8fafc; font-family: sans-serif; }
+    iframe { width: 100%; height: 100%; border: none; display: block; }
+    .msg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      color: #334155;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div id="fallback" class="msg">กรุณาใส่พารามิเตอร์ ?app= ตามด้วย URL ของ Google Apps Script (/exec)</div>
+  <iframe id="appFrame" style="display:none;" allow="clipboard-read; clipboard-write; camera; microphone; geolocation"></iframe>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const targetUrl = params.get("app");
+      const frame = document.getElementById("appFrame");
+      const fallback = document.getElementById("fallback");
+
+      // อนุญาตเฉพาะ URL ของ Google Apps Script เพื่อความปลอดภัย
+      const isValidAppsScript =
+        targetUrl && /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec(\?.*)?$/.test(targetUrl.trim());
+
+      if (isValidAppsScript) {
+        fallback.style.display = "none";
+        frame.src = targetUrl.trim();
+        frame.style.display = "block";
+      } else if (targetUrl) {
+        fallback.textContent = "URL ไม่ถูกต้อง ต้องเป็นลิงก์ Google Apps Script ที่ลงท้ายด้วย /exec เท่านั้น";
+      }
+    })();
+  </script>
+</body>
+</html>
